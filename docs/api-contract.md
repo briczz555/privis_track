@@ -504,6 +504,29 @@ Organizer/admin/PM; meeting `cancelled` → `400 bad_request`.
 
 `GET /health` (tanpa `/v1`) → `{ "status": "ok" }`. Tidak menampilkan versi/uptime ke publik.
 
+### 6.11 Pencarian global
+
+`GET /search?q&limit` — semua user terautentikasi.
+
+- `q` wajib, 2–100 karakter; pencarian teks case-insensitive.
+- `limit` opsional 1–20 (default 5) per kategori.
+- Kategori & cakupan:
+  - **projects**: nama proyek, kode, atau nama klien.
+  - **meetings**: judul, agenda, catatan, kode/nama proyek.
+  - **documents**: nama dokumen (yang belum dihapus).
+- Respons:
+
+```json
+{
+  "query": "retail",
+  "projects": [{ "id": "…", "code": "PRJ-001", "name": "E-Commerce App", "status": "in_progress", "client_name": "PT. ABC Retail" }],
+  "meetings": [{ "id": "…", "title": "Kickoff", "start_at": "…", "end_at": "…", "mode": "online", "status": "scheduled", "project_code": "PRJ-001", "project_name": "E-Commerce App" }],
+  "documents": [{ "id": "…", "name": "SRS Document.pdf", "type": "pdf", "stage_no": 2, "project_code": "PRJ-001", "project_name": "E-Commerce App", "uploaded_at": "…" }]
+}
+```
+
+- `q` kurang dari 2 karakter → `422 validation_error`.
+
 ## 7. Upload & download
 
 - Maksimum 20 MB (`MAX_UPLOAD_MB`), divalidasi juga di NPM (`client_max_body_size 25m`) dan Cloudflare (100 MB free plan).

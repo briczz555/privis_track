@@ -57,6 +57,11 @@ class DashboardHeader extends StatelessWidget {
         ),
         const SizedBox(width: AppSpacing.md),
         IconButton(
+          tooltip: 'Cari (Ctrl+K)',
+          onPressed: () => context.pushNamed(AppRoutes.search),
+          icon: const Icon(Icons.search_rounded),
+        ),
+        IconButton(
           tooltip: 'Kalender meeting',
           onPressed: () => context.pushNamed(AppRoutes.calendar),
           icon: const Icon(Icons.calendar_month_rounded),

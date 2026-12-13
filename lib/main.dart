@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/navigation/app_router.dart';
+import 'core/navigation/routes.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/presentation/providers/onboarding_provider.dart';
 
@@ -37,6 +40,16 @@ class PriVisApp extends ConsumerWidget {
       darkTheme: AppTheme.dark,
       themeMode: ThemeMode.system,
       routerConfig: router,
+      // Ctrl+K / Cmd+K membuka pencarian global dari halaman mana pun.
+      builder: (context, child) => CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
+              context.pushNamed(AppRoutes.search),
+          const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
+              context.pushNamed(AppRoutes.search),
+        },
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

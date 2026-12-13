@@ -6,6 +6,7 @@ import '../../features/auth/presentation/screens/splash_screen.dart';
 import '../../features/audit_log/presentation/screens/audit_log_screen.dart';
 import '../../features/dashboard/presentation/screens/all_projects_screen.dart';
 import '../../features/dashboard/presentation/screens/dashboard_screen.dart';
+import '../../features/global_search/presentation/screens/global_search_screen.dart';
 import '../../features/meeting_calendar/domain/entities/meeting_entity.dart';
 import '../../features/meeting_calendar/presentation/screens/calendar_screen.dart';
 import '../../features/meeting_calendar/presentation/screens/meeting_detail_screen.dart';
@@ -27,6 +28,7 @@ abstract class AppRoutes {
   static const settings = 'settings';
   static const auditLog = 'audit-log';
   static const dashboard = 'dashboard';
+  static const search = 'search';
   static const allProjects = 'all-projects';
   static const projectCreate = 'project-create';
   static const projectEdit = 'project-edit';
@@ -70,6 +72,11 @@ final List<GoRoute> appRoutes = [
     path: '/settings/audit-logs',
     name: AppRoutes.auditLog,
     builder: (context, state) => const AuditLogScreen(),
+  ),
+  GoRoute(
+    path: '/search',
+    name: AppRoutes.search,
+    builder: (context, state) => const GlobalSearchScreen(),
   ),
 
   // ----- dashboard -----

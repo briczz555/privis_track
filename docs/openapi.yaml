@@ -739,6 +739,39 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
 
+  /search:
+    get:
+      tags: [Search]
+      summary: Pencarian global (proyek, meeting, dokumen)
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Kata kunci, 2-100 karakter (case-insensitive)
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 100
+        - name: limit
+          in: query
+          description: Jumlah maksimum hasil per kategori
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 5
+      responses:
+        '200':
+          description: Hasil pencarian per kategori
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GlobalSearchResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+
   /audit-logs:
     get:
       tags: [Audit]
@@ -1678,6 +1711,91 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Meeting'
+
+    GlobalSearchResponse:
+      type: object
+      required: [query, projects, meetings, documents]
+      properties:
+        query:
+          type: string
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/GlobalSearchProject'
+        meetings:
+          type: array
+          items:
+            $ref: '#/components/schemas/GlobalSearchMeeting'
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/GlobalSearchDocument'
+
+    GlobalSearchProject:
+      type: object
+      required: [id, code, name, status, client_name]
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+          example: PRJ-001
+        name:
+          type: string
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        client_name:
+          type: string
+
+    GlobalSearchMeeting:
+      type: object
+      required: [id, title, start_at, end_at, mode, status]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        start_at:
+          type: string
+          format: date-time
+        end_at:
+          type: string
+          format: date-time
+        mode:
+          type: string
+          enum: [online, onsite]
+        status:
+          type: string
+          enum: [scheduled, cancelled]
+        project_code:
+          type: string
+          nullable: true
+        project_name:
+          type: string
+          nullable: true
+
+    GlobalSearchDocument:
+      type: object
+      required: [id, name, type, stage_no, project_code, project_name, uploaded_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        type:
+          $ref: '#/components/schemas/DocumentType'
+        stage_no:
+          type: integer
+        project_code:
+          type: string
+        project_name:
+          type: string
+        uploaded_at:
+          type: string
+          format: date-time
 
     CreateMeetingRequest:
       type: object

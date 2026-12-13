@@ -76,6 +76,9 @@ Aturan yang tidak boleh dilanggar:
   (event + pengingat 30 menit, `core/calendar/`) agar alarm tetap berbunyi walau
   app force-stop. Route: `/calendar`, `/calendar/new`,
   `/calendar/:meetingId`, `/calendar/:meetingId/edit`.
+- `features/global_search/` — halaman **Cari** (`/search`) untuk proyek, meeting,
+  dan dokumen sekaligus. Dibuka dari ikon cari di header dashboard atau
+  **Ctrl/Cmd+K**. Endpoint: `GET /v1/search?q&limit`.
 - `features/project_management/` — form **Tambah/Edit Proyek** (admin/PM): nama,
   tanggal mulai/tenggat, pilih klien existing atau buat klien baru, edit kontak
   klien. Route: `/projects/new`, `/projects/:projectCode/edit`.

@@ -16,6 +16,8 @@ import 'package:privis_track/features/dashboard/domain/entities/dashboard_entity
 import 'package:privis_track/features/dashboard/domain/entities/project_entity.dart';
 import 'package:privis_track/features/dashboard/domain/entities/project_list_entity.dart';
 import 'package:privis_track/features/dashboard/domain/repositories/dashboard_repository.dart';
+import 'package:privis_track/features/global_search/domain/entities/global_search_result_entity.dart';
+import 'package:privis_track/features/global_search/domain/repositories/global_search_repository.dart';
 import 'package:privis_track/features/project_tracking/domain/entities/project_tracking_entity.dart';
 import 'package:privis_track/features/project_tracking/domain/entities/stage_document_entity.dart';
 import 'package:privis_track/features/project_tracking/domain/entities/stage_document_type.dart';
@@ -318,6 +320,25 @@ class FakeProjectManagementRepository implements ProjectManagementRepository {
     lastUpdatedCode = code;
     lastUpdatedName = name;
     lastUpdatedClient = client;
+  }
+}
+
+class FakeGlobalSearchRepository implements GlobalSearchRepository {
+  FakeGlobalSearchRepository({this.result});
+
+  final GlobalSearchResult? result;
+  final List<String> queries = [];
+
+  @override
+  Future<GlobalSearchResult> search(String query) async {
+    queries.add(query);
+    return result ??
+        GlobalSearchResult(
+          query: query,
+          projects: const [],
+          meetings: const [],
+          documents: const [],
+        );
   }
 }
 

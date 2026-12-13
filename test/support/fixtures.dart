@@ -18,6 +18,7 @@ import 'package:privis_track/features/dashboard/domain/entities/dashboard_entity
 import 'package:privis_track/features/dashboard/domain/entities/portfolio_slice_entity.dart';
 import 'package:privis_track/features/dashboard/domain/entities/project_entity.dart';
 import 'package:privis_track/features/dashboard/domain/entities/project_list_entity.dart';
+import 'package:privis_track/features/global_search/domain/entities/global_search_result_entity.dart';
 import 'package:privis_track/features/project_tracking/domain/entities/client_info_entity.dart';
 import 'package:privis_track/features/project_tracking/domain/entities/project_stage_entity.dart';
 import 'package:privis_track/features/project_tracking/domain/entities/project_tracking_entity.dart';
@@ -387,4 +388,40 @@ final testTracking = ProjectTrackingEntity(
     const ProjectStageEntity(id: 8, title: 'Maintenance', isCompleted: false),
   ],
   updatedAt: DateTime.utc(2026, 11, 10),
+);
+
+final testGlobalSearchResult = GlobalSearchResult(
+  query: 'ecom',
+  projects: const [
+    SearchProjectHit(
+      id: 'project-1',
+      code: 'PRJ-001',
+      name: 'E-Commerce App',
+      status: ProjectStatus.inProgress,
+      clientName: 'PT. ABC Retail',
+    ),
+  ],
+  meetings: [
+    SearchMeetingHit(
+      id: 'meeting-1',
+      title: 'Meeting Mingguan',
+      startAt: testMeeting.startAt,
+      endAt: testMeeting.endAt,
+      mode: MeetingMode.online,
+      status: MeetingStatus.scheduled,
+      projectCode: 'PRJ-001',
+      projectName: 'E-Commerce App',
+    ),
+  ],
+  documents: [
+    SearchDocumentHit(
+      id: 'doc-1',
+      name: 'SRS Document.pdf',
+      type: StageDocumentType.pdf,
+      stageNo: 2,
+      projectCode: 'PRJ-001',
+      projectName: 'E-Commerce App',
+      uploadedAt: DateTime.utc(2026, 11, 9),
+    ),
+  ],
 );

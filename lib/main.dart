@@ -6,11 +6,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/navigation/app_router.dart';
 import 'core/navigation/routes.dart';
+import 'core/storage/database.dart';
 import 'core/theme/app_theme.dart';
 import 'features/onboarding/presentation/providers/onboarding_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Pindahkan database lama (Documents) ke folder data aplikasi sebelum app
+  // dibuka, supaya tidak bergantung pada query pertama.
+  try {
+    await prepareDatabaseLocation();
+  } catch (error) {
+    debugPrint('Gagal menyiapkan lokasi database: $error');
+  }
 
   // Dibaca sebelum runApp agar redirect onboarding bisa diputuskan sinkron.
   final prefs = await SharedPreferences.getInstance();

@@ -111,7 +111,7 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     final results = ref.watch(globalSearchProvider(_query));
 
     return results.when(
-      loading: () => const LinearProgressIndicator(minHeight: 2),
+      loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, stack) => AppErrorState(
         title: 'Gagal mencari',
         message: readableErrorMessage(error),

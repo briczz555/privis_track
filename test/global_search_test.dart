@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:privis_track/core/theme/app_theme.dart';
 import 'package:privis_track/features/global_search/domain/entities/global_search_result_entity.dart';
+import 'package:privis_track/features/global_search/domain/repositories/global_search_repository.dart';
 import 'package:privis_track/features/global_search/presentation/providers/global_search_provider.dart';
 import 'package:privis_track/features/global_search/presentation/screens/global_search_screen.dart';
 
@@ -83,4 +86,37 @@ void main() {
 
     expect(find.text('Tidak ada hasil untuk "zzz"'), findsOneWidget);
   });
+
+  testWidgets('memakai circular loading, bukan linear progress', (
+    tester,
+  ) async {
+    final repository = _PendingSearchRepository();
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          globalSearchRepositoryProvider.overrideWith((ref) => repository),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: const GlobalSearchScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'ecom');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
+  });
+}
+
+class _PendingSearchRepository implements GlobalSearchRepository {
+  final _completer = Completer<GlobalSearchResult>();
+
+  @override
+  Future<GlobalSearchResult> search(String query) => _completer.future;
 }

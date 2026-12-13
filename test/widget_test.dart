@@ -134,4 +134,24 @@ void main() {
     await tester.scrollUntilVisible(find.text('Aktivitas Tim'), 250);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('dashboard desktop memakai layout dua kolom', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_app(const DashboardScreen()));
+    await tester.pumpAndSettle();
+
+    final portfolio = tester.getTopLeft(find.text('Portofolio Proyek'));
+    final meetings = tester.getTopLeft(find.text('Meeting Hari Ini'));
+
+    // Meeting Hari Ini berada di kolom kanan, sejajar dengan kartu portofolio.
+    expect(meetings.dx, greaterThan(portfolio.dx));
+    expect((meetings.dy - portfolio.dy).abs(), lessThan(48));
+
+    expect(find.text('Proyek Berjalan'), findsOneWidget);
+    expect(find.text('Aktivitas Tim'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/navigation/routes.dart';
 import '../../../../core/network/exceptions/network_exception.dart';
+import '../../../../core/theme/app_breakpoints.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/utils/error_message.dart';
 import '../../../../core/widgets/app_empty_state.dart';
@@ -16,6 +17,7 @@ import '../../../auth/presentation/providers/auth_controller.dart';
 import '../../../meeting_calendar/presentation/providers/meeting_provider.dart';
 import '../../../project_management/presentation/project_form_launcher.dart';
 import '../../domain/entities/dashboard_entity.dart';
+import '../../domain/entities/project_entity.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/activity_feed_tile.dart';
 import '../widgets/dashboard_header.dart';
@@ -58,37 +60,45 @@ class DashboardScreen extends ConsumerWidget {
             )
           : null,
       body: SafeArea(
-        child: switch (data) {
-          final data? => RefreshIndicator(
-            onRefresh: () => _refresh(ref),
-            child: _DashboardContent(dashboard: data),
-          ),
-          _ when dashboard.hasError => AppErrorState(
-            title: isOfflineError(dashboard.error)
-                ? 'Tidak ada koneksi'
-                : 'Gagal memuat dashboard',
-            message: isOfflineError(dashboard.error)
-                ? 'Belum ada data luring untuk dashboard. '
-                      'Sambungkan internet lalu muat ulang.'
-                : readableErrorMessage(dashboard.error!),
-            onRetry: () => _refresh(ref),
-          ),
-          _ => const AppLoadingState(message: 'Memuat dashboard...'),
-        },
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isWide = constraints.maxWidth >= AppBreakpoints.expanded;
+
+            return switch (data) {
+              final data? => RefreshIndicator(
+                onRefresh: () => _refresh(ref),
+                child: _DashboardContent(dashboard: data, isWide: isWide),
+              ),
+              _ when dashboard.hasError => AppErrorState(
+                title: isOfflineError(dashboard.error)
+                    ? 'Tidak ada koneksi'
+                    : 'Gagal memuat dashboard',
+                message: isOfflineError(dashboard.error)
+                    ? 'Belum ada data luring untuk dashboard. '
+                          'Sambungkan internet lalu muat ulang.'
+                    : readableErrorMessage(dashboard.error!),
+                onRetry: () => _refresh(ref),
+              ),
+              _ => const AppLoadingState(message: 'Memuat dashboard...'),
+            };
+          },
+        ),
       ),
     );
   }
 }
 
 class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({required this.dashboard});
+  const _DashboardContent({required this.dashboard, required this.isWide});
 
   final DashboardEntity dashboard;
+  final bool isWide;
 
   @override
   Widget build(BuildContext context) {
     final activeProjects = dashboard.activeProjects;
     final activities = dashboard.activities;
+    final horizontal = isWide ? AppSpacing.lg : AppSpacing.md;
 
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -96,100 +106,128 @@ class _DashboardContent extends StatelessWidget {
         if (dashboard.isFromCache)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
+                horizontal,
                 AppSpacing.md,
-                AppSpacing.md,
-                AppSpacing.md,
+                horizontal,
                 0,
               ),
               child: OfflineBanner(cachedAt: dashboard.cachedAt),
             ),
           ),
-        const SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.md,
-              AppSpacing.md,
-              0,
-            ),
-            child: DashboardHeader(),
-          ),
-        ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.md,
-              0,
-            ),
-            child: PortfolioCard(
-              data: dashboard.portfolioByStatus,
-              totalProjects: dashboard.totalProjects,
-            ),
-          ),
-        ),
-        const SliverToBoxAdapter(
-          child: Padding(
             padding: EdgeInsets.fromLTRB(
+              horizontal,
               AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.md,
+              horizontal,
               0,
             ),
-            child: TodayMeetingsSection(),
+            child: const DashboardHeader(),
           ),
         ),
-        SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
+        if (isWide)
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              horizontal,
               AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.md,
+              horizontal,
+              0,
             ),
-            child: SectionHeader(
-              title: 'Proyek Berjalan',
-              trailing: 'Lihat semua',
-              onTrailingTap: () => context.pushNamed(AppRoutes.allProjects),
-            ),
-          ),
-        ),
-        if (activeProjects.isEmpty)
-          const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: AppEmptyState(
-                message: 'Belum ada proyek yang sedang berjalan.',
+            sliver: SliverToBoxAdapter(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: PortfolioCard(
+                      data: dashboard.portfolioByStatus,
+                      totalProjects: dashboard.totalProjects,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.lg),
+                  Expanded(
+                    child: _WideDashboardSidebar(projects: activeProjects),
+                  ),
+                ],
               ),
             ),
           )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-            sliver: SliverList.separated(
-              itemCount: activeProjects.length,
-              itemBuilder: (context, index) {
-                final project = activeProjects[index];
-                return ProjectCard(
-                  project: project,
-                  onTap: () => context.pushNamed(
-                    AppRoutes.projectTracking,
-                    pathParameters: {'projectCode': project.code},
-                  ),
-                );
-              },
-              separatorBuilder: (context, index) =>
-                  const SizedBox(height: AppSpacing.md),
+        else ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontal,
+                AppSpacing.lg,
+                horizontal,
+                0,
+              ),
+              child: PortfolioCard(
+                data: dashboard.portfolioByStatus,
+                totalProjects: dashboard.totalProjects,
+              ),
             ),
           ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontal,
+                AppSpacing.lg,
+                horizontal,
+                0,
+              ),
+              child: const TodayMeetingsSection(),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontal,
+                AppSpacing.lg,
+                horizontal,
+                AppSpacing.md,
+              ),
+              child: SectionHeader(
+                title: 'Proyek Berjalan',
+                trailing: 'Lihat semua',
+                onTrailingTap: () => context.pushNamed(AppRoutes.allProjects),
+              ),
+            ),
+          ),
+          if (activeProjects.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: horizontal),
+                child: const AppEmptyState(
+                  message: 'Belum ada proyek yang sedang berjalan.',
+                ),
+              ),
+            )
+          else
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: horizontal),
+              sliver: SliverList.separated(
+                itemCount: activeProjects.length,
+                itemBuilder: (context, index) {
+                  final project = activeProjects[index];
+                  return ProjectCard(
+                    project: project,
+                    onTap: () => context.pushNamed(
+                      AppRoutes.projectTracking,
+                      pathParameters: {'projectCode': project.code},
+                    ),
+                  );
+                },
+                separatorBuilder: (context, index) =>
+                    const SizedBox(height: AppSpacing.md),
+              ),
+            ),
+        ],
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.md,
+            padding: EdgeInsets.fromLTRB(
+              horizontal,
               AppSpacing.lg,
-              AppSpacing.md,
+              horizontal,
               AppSpacing.md,
             ),
             child: SectionHeader(
@@ -199,15 +237,15 @@ class _DashboardContent extends StatelessWidget {
           ),
         ),
         if (activities.isEmpty)
-          const SliverToBoxAdapter(
+          SliverToBoxAdapter(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-              child: AppEmptyState(message: 'Belum ada aktivitas terbaru.'),
+              padding: EdgeInsets.symmetric(horizontal: horizontal),
+              child: const AppEmptyState(message: 'Belum ada aktivitas terbaru.'),
             ),
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+            padding: EdgeInsets.symmetric(horizontal: horizontal),
             sliver: SliverToBoxAdapter(
               child: Card(
                 child: Column(
@@ -222,8 +260,77 @@ class _DashboardContent extends StatelessWidget {
               ),
             ),
           ),
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
+        SliverToBoxAdapter(
+          child: SizedBox(height: isWide ? AppSpacing.xl : AppSpacing.xxl),
+        ),
       ],
+    );
+  }
+}
+
+/// Kolom kanan dashboard desktop: meeting hari ini + grid proyek berjalan.
+class _WideDashboardSidebar extends StatelessWidget {
+  const _WideDashboardSidebar({required this.projects});
+
+  final List<ProjectEntity> projects;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const TodayMeetingsSection(),
+        const SizedBox(height: AppSpacing.lg),
+        SectionHeader(
+          title: 'Proyek Berjalan',
+          trailing: 'Lihat semua',
+          onTrailingTap: () => context.pushNamed(AppRoutes.allProjects),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        if (projects.isEmpty)
+          const AppEmptyState(
+            message: 'Belum ada proyek yang sedang berjalan.',
+          )
+        else
+          _ProjectGrid(projects: projects),
+      ],
+    );
+  }
+}
+
+/// Grid proyek 2–3 kolom untuk dashboard desktop.
+class _ProjectGrid extends StatelessWidget {
+  const _ProjectGrid({required this.projects});
+
+  final List<ProjectEntity> projects;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = AppSpacing.md;
+        final columns = constraints.maxWidth >= 1500 ? 3 : 2;
+        final itemWidth =
+            (constraints.maxWidth - gap * (columns - 1)) / columns;
+
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final project in projects)
+              SizedBox(
+                width: itemWidth,
+                child: ProjectCard(
+                  project: project,
+                  onTap: () => context.pushNamed(
+                    AppRoutes.projectTracking,
+                    pathParameters: {'projectCode': project.code},
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -30,6 +30,9 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   if (!window.Create(L"PriVis Track", origin, size)) {
     return EXIT_FAILURE;
   }
+  // Langsung tampil termaksimalkan (selayar penuh, title bar tetap ada).
+  // Flutter memanggil Win32Window::Show() pada frame pertama, jadi state
+  // maximized diatur di sana agar tidak ditimpa SW_SHOWNORMAL.
   window.SetQuitOnClose(true);
 
   ::MSG msg;

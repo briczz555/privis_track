@@ -150,7 +150,8 @@ bool Win32Window::Create(const std::wstring& title,
 }
 
 bool Win32Window::Show() {
-  return ShowWindow(window_handle_, SW_SHOWNORMAL);
+  // Aplikasi langsung tampil termaksimalkan saat pertama kali ditampilkan.
+  return ShowWindow(window_handle_, SW_SHOWMAXIMIZED);
 }
 
 // static

@@ -67,7 +67,11 @@ class DashboardScreen extends ConsumerWidget {
             return switch (data) {
               final data? => RefreshIndicator(
                 onRefresh: () => _refresh(ref),
-                child: _DashboardContent(dashboard: data, isWide: isWide),
+                child: _DashboardContent(
+                  dashboard: data,
+                  isWide: isWide,
+                  maxWidth: constraints.maxWidth,
+                ),
               ),
               _ when dashboard.hasError => AppErrorState(
                 title: isOfflineError(dashboard.error)
@@ -89,16 +93,26 @@ class DashboardScreen extends ConsumerWidget {
 }
 
 class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({required this.dashboard, required this.isWide});
+  const _DashboardContent({
+    required this.dashboard,
+    required this.isWide,
+    required this.maxWidth,
+  });
 
   final DashboardEntity dashboard;
   final bool isWide;
+  final double maxWidth;
 
   @override
   Widget build(BuildContext context) {
     final activeProjects = dashboard.activeProjects;
     final activities = dashboard.activities;
     final horizontal = isWide ? AppSpacing.lg : AppSpacing.md;
+    final contentWidth = (maxWidth - horizontal * 2).clamp(0.0, double.infinity);
+    final columnWidth = ((contentWidth - AppSpacing.lg) / 2).clamp(
+      0.0,
+      double.infinity,
+    );
 
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -135,20 +149,27 @@ class _DashboardContent extends StatelessWidget {
               0,
             ),
             sliver: SliverToBoxAdapter(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: PortfolioCard(
-                      data: dashboard.portfolioByStatus,
-                      totalProjects: dashboard.totalProjects,
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: PortfolioCard(
+                        data: dashboard.portfolioByStatus,
+                        totalProjects: dashboard.totalProjects,
+                        width: columnWidth,
+                        expanded: true,
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: AppSpacing.lg),
-                  Expanded(
-                    child: _WideDashboardSidebar(projects: activeProjects),
-                  ),
-                ],
+                    const SizedBox(width: AppSpacing.lg),
+                    Expanded(
+                      child: _WideDashboardSidebar(
+                        projects: activeProjects,
+                        width: columnWidth,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           )
@@ -164,6 +185,7 @@ class _DashboardContent extends StatelessWidget {
               child: PortfolioCard(
                 data: dashboard.portfolioByStatus,
                 totalProjects: dashboard.totalProjects,
+                width: contentWidth,
               ),
             ),
           ),
@@ -211,6 +233,7 @@ class _DashboardContent extends StatelessWidget {
                   final project = activeProjects[index];
                   return ProjectCard(
                     project: project,
+                    compact: contentWidth < 310,
                     onTap: () => context.pushNamed(
                       AppRoutes.projectTracking,
                       pathParameters: {'projectCode': project.code},
@@ -270,9 +293,10 @@ class _DashboardContent extends StatelessWidget {
 
 /// Kolom kanan dashboard desktop: meeting hari ini + grid proyek berjalan.
 class _WideDashboardSidebar extends StatelessWidget {
-  const _WideDashboardSidebar({required this.projects});
+  const _WideDashboardSidebar({required this.projects, required this.width});
 
   final List<ProjectEntity> projects;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
@@ -292,7 +316,7 @@ class _WideDashboardSidebar extends StatelessWidget {
             message: 'Belum ada proyek yang sedang berjalan.',
           )
         else
-          _ProjectGrid(projects: projects),
+          _ProjectGrid(projects: projects, width: width),
       ],
     );
   }
@@ -300,37 +324,37 @@ class _WideDashboardSidebar extends StatelessWidget {
 
 /// Grid proyek 2–3 kolom untuk dashboard desktop.
 class _ProjectGrid extends StatelessWidget {
-  const _ProjectGrid({required this.projects});
+  const _ProjectGrid({required this.projects, required this.width});
 
   final List<ProjectEntity> projects;
+  final double width;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        const gap = AppSpacing.md;
-        final columns = constraints.maxWidth >= 1500 ? 3 : 2;
-        final itemWidth =
-            (constraints.maxWidth - gap * (columns - 1)) / columns;
+    const gap = AppSpacing.md;
+    final columns = width >= 900 ? 3 : 2;
+    final itemWidth = ((width - gap * (columns - 1)) / columns).clamp(
+      0.0,
+      double.infinity,
+    );
 
-        return Wrap(
-          spacing: gap,
-          runSpacing: gap,
-          children: [
-            for (final project in projects)
-              SizedBox(
-                width: itemWidth,
-                child: ProjectCard(
-                  project: project,
-                  onTap: () => context.pushNamed(
-                    AppRoutes.projectTracking,
-                    pathParameters: {'projectCode': project.code},
-                  ),
-                ),
+    return Wrap(
+      spacing: gap,
+      runSpacing: gap,
+      children: [
+        for (final project in projects)
+          SizedBox(
+            width: itemWidth,
+            child: ProjectCard(
+              project: project,
+              compact: itemWidth < 310,
+              onTap: () => context.pushNamed(
+                AppRoutes.projectTracking,
+                pathParameters: {'projectCode': project.code},
               ),
-          ],
-        );
-      },
+            ),
+          ),
+      ],
     );
   }
 }

@@ -14,12 +14,16 @@ class PortfolioDonutChart extends StatefulWidget {
     required this.selectedStatus,
     required this.onStatusSelected,
     this.dimension = 152,
+    this.expanded = false,
   });
 
   final Map<ProjectStatus, int> data;
   final ProjectStatus? selectedStatus;
   final ValueChanged<ProjectStatus> onStatusSelected;
   final double dimension;
+
+  /// Layar lebar: teks tengah donut ikut diperbesar.
+  final bool expanded;
 
   @override
   State<PortfolioDonutChart> createState() => _PortfolioDonutChartState();
@@ -79,6 +83,13 @@ class _PortfolioDonutChartState extends State<PortfolioDonutChart>
     final captionColor =
         selected?.color ?? theme.colorScheme.onSurface.withValues(alpha: 0.55);
 
+    final headlineStyle = widget.expanded
+        ? theme.textTheme.displaySmall
+        : theme.textTheme.headlineMedium;
+    final captionStyle = widget.expanded
+        ? theme.textTheme.bodyMedium
+        : theme.textTheme.labelMedium;
+
     return Semantics(
       label: 'Donut chart portofolio proyek',
       child: SizedBox(
@@ -106,7 +117,7 @@ class _PortfolioDonutChartState extends State<PortfolioDonutChart>
                   children: [
                     Text(
                       headline,
-                      style: theme.textTheme.headlineMedium?.copyWith(
+                      style: headlineStyle?.copyWith(
                         fontWeight: FontWeight.w700,
                         height: 1,
                       ),
@@ -119,7 +130,7 @@ class _PortfolioDonutChartState extends State<PortfolioDonutChart>
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelMedium?.copyWith(
+                        style: captionStyle?.copyWith(
                           color: captionColor,
                           fontWeight: FontWeight.w600,
                           height: 1.2,

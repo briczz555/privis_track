@@ -5,6 +5,7 @@ import 'package:privis_track/core/theme/app_theme.dart';
 import 'package:privis_track/features/auth/presentation/providers/auth_controller.dart';
 import 'package:privis_track/features/dashboard/presentation/providers/dashboard_provider.dart';
 import 'package:privis_track/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:privis_track/features/dashboard/presentation/widgets/portfolio_donut_chart.dart';
 import 'package:privis_track/features/meeting_calendar/presentation/providers/meeting_provider.dart';
 import 'package:privis_track/features/onboarding/presentation/providers/onboarding_provider.dart';
 import 'package:privis_track/features/project_tracking/presentation/providers/project_tracking_provider.dart';
@@ -131,6 +132,12 @@ void main() {
 
     expect(find.text('Portofolio Proyek'), findsOneWidget);
 
+    final chart = tester.widget<PortfolioDonutChart>(
+      find.byType(PortfolioDonutChart),
+    );
+    expect(chart.expanded, isFalse);
+    expect(chart.dimension, lessThanOrEqualTo(152));
+
     await tester.scrollUntilVisible(find.text('Aktivitas Tim'), 250);
     expect(tester.takeException(), isNull);
   });
@@ -149,6 +156,13 @@ void main() {
     // Meeting Hari Ini berada di kolom kanan, sejajar dengan kartu portofolio.
     expect(meetings.dx, greaterThan(portfolio.dx));
     expect((meetings.dy - portfolio.dy).abs(), lessThan(48));
+
+    // Donut dan tipografi kartu portofolio ikut membesar di desktop.
+    final chart = tester.widget<PortfolioDonutChart>(
+      find.byType(PortfolioDonutChart),
+    );
+    expect(chart.expanded, isTrue);
+    expect(chart.dimension, greaterThan(200));
 
     expect(find.text('Proyek Berjalan'), findsOneWidget);
     expect(find.text('Aktivitas Tim'), findsOneWidget);
